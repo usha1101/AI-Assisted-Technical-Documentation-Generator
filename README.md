@@ -4,7 +4,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.28+-FF4B4B.svg?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![HuggingFace](https://img.shields.io/badge/Model-Salesforce%2Fcodet5--base--multi--sum-FFD21E.svg?logo=huggingface&logoColor=black)](https://huggingface.co/Salesforce/codet5-base-multi-sum)
-[![Tests](https://img.shields.io/badge/Tests-22%20Passed-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/Tests-22%20Passed-brightgreen.svg)](#8-running-automated-tests)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An intelligent Python documentation and docstring generation system that combines Python's native Abstract Syntax Tree (**AST**) analysis with the **Salesforce CodeT5** sequence-to-sequence transformer model. Automatically parses code structures, produces standard docstrings (Google, Sphinx, NumPy, or Concise), and injects them back into source code files.
@@ -118,6 +118,7 @@ AI-Assisted-Technical-Documentation-Generator/
 ├── results/               # Directory for test summary logs
 │   └── .gitkeep
 ├── .gitignore             # Git ignore definitions
+├── .env.example           # Environment variable template (DOCGEN_MODE)
 ├── LICENSE                # MIT License
 ├── README.md              # Project documentation
 ├── requirements.txt       # Python dependencies
@@ -155,6 +156,14 @@ cd AI-Assisted-Technical-Documentation-Generator
 ```bash
 pip install -r requirements.txt
 ```
+
+### 4. Configure Environment Variables (Optional)
+Copy `.env.example` to `.env` to set the inference mode:
+```bash
+cp .env.example .env
+```
+- `DOCGEN_MODE=codet5` (default): Runs local `Salesforce/codet5-base-multi-sum` inference via PyTorch & Transformers.
+- `DOCGEN_MODE=mock`: Deterministic rule-based mode for offline development and automated test suites.
 
 ---
 
@@ -235,9 +244,18 @@ curl -X POST "http://127.0.0.1:8000/export-markdown" \
 
 ## 8. Running Automated Tests
 
-Run the complete test suite with `pytest`:
+Run the complete unit and API test suite offline using mock mode:
 ```bash
-pytest -v
+# Windows (PowerShell)
+$env:DOCGEN_MODE="mock"; pytest tests/ -q
+
+# Linux / macOS
+DOCGEN_MODE=mock pytest tests/ -q
+```
+
+**Verified Test Output:**
+```text
+22 passed in 21.38s
 ```
 
 All 22 unit and integration tests validate:
